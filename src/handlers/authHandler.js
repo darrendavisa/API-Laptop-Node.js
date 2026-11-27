@@ -1,11 +1,10 @@
 const authService = require('../services/authService');
+const { AppError } = require('../errors');
 const { ok } = require('../utils/response');
 
 async function register(req, res, next) {
   try {
-    const { nama, email, password } = req.body;
-    const user = await authService.register(nama, email, password);
-    ok(res, 201, user);
+    ok(res, 201, await authService.register(req.body || {}));
   } catch (err) {
     next(err);
   }
@@ -13,24 +12,23 @@ async function register(req, res, next) {
 
 async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    const result = await authService.login(email, password);
-    ok(res, 200, result);
+    const { gmail, password } = req.body || {};
+    ok(res, 200, await authService.login(gmail, password));
   } catch (err) {
-    // Baik "email tidak ditemukan" (NotFoundError) maupun "password salah"
-    // (InvalidInputError) sengaja dibalas SAMA, 401 "email atau password
-    // salah" -- meniru persis switch-case di AuthHandler.Login versi Go.
-    err.status = 401;
-    err.code = 'UNAUTHORIZED';
-    err.message = 'email atau password salah';
+    // "gmail tidak ditemukan" & "password salah" sengaja dibalas SAMA (401).
+    // Error non-AppError (mis. database mati) tetap diteruskan apa adanya.
+    if (err instanceof AppError) {
+      err.status = 401;
+      err.code = 'UNAUTHORIZED';
+      err.message = 'gmail atau password salah';
+    }
     next(err);
   }
 }
 
 async function profile(req, res, next) {
   try {
-    const user = await authService.profile(req.userId);
-    ok(res, 200, user);
+    ok(res, 200, await authService.profile(req.userId));
   } catch (err) {
     next(err);
   }
@@ -38,8 +36,7 @@ async function profile(req, res, next) {
 
 async function updateProfile(req, res, next) {
   try {
-    const { nama, email } = req.body;
-    await authService.updateProfile(req.userId, nama, email);
+    await authService.updateProfile(req.userId, req.body || {});
     ok(res, 200, { message: 'profil berhasil diperbarui' });
   } catch (err) {
     next(err);
@@ -48,7 +45,7 @@ async function updateProfile(req, res, next) {
 
 async function updatePassword(req, res, next) {
   try {
-    const { password_lama, password_baru } = req.body;
+    const { password_lama, password_baru } = req.body || {};
     await authService.updatePassword(req.userId, password_lama, password_baru);
     ok(res, 200, { message: 'password berhasil diperbarui' });
   } catch (err) {

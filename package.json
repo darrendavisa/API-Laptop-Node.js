@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "REST API LAPTOP - Node.js + Express + Prisma + PostgreSQL",
   "main": "server.js",
-
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
@@ -11,20 +10,22 @@
     "migrate:dev": "prisma migrate dev",
     "generate": "prisma generate",
     "studio": "prisma studio",
+    "create-admin": "node scripts/createAdmin.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.0",
-    "bcrypt": "^5.1.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "express-rate-limit": "^7.4.0",
-    "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1"
+    "@prisma/client": "6.19.3",
+    "bcrypt": "6.0.0",
+    "cors": "2.8.6",
+    "dotenv": "16.6.1",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.1",
+    "jsonwebtoken": "9.0.3",
+    "multer": "2.5.0",
+    "swagger-ui-express": "5.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4",
-    "prisma": "^6.19.0"
+    "nodemon": "3.1.11",
+    "prisma": "6.19.3"
   }
 }

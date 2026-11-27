@@ -65,4 +65,26 @@ function deleteFile(uploadDir, relPath) {
   });
 }
 
-module.exports = { uploadSingle, relativePath, deleteFile, InvalidFileTypeError };
+// verifyImage: ekstensi bisa dipalsukan (mis. file .exe diganti nama jadi .png),
+// jadi isi file dicek lewat byte awalnya: PNG (89 50 4E 47) atau JPEG (FF D8 FF).
+// Dipasang SETELAH uploadSingle di route.
+function verifyImage(req, res, next) {
+  if (!req.file) return next();
+  try {
+    const fd = fs.openSync(req.file.path, 'r');
+    const buf = Buffer.alloc(4);
+    fs.readSync(fd, buf, 0, 4, 0);
+    fs.closeSync(fd);
+    const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    const isJpg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    if (!isPng && !isJpg) {
+      fs.unlink(req.file.path, () => {});
+      return next(new InvalidFileTypeError());
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { uploadSingle, verifyImage, relativePath, deleteFile, InvalidFileTypeError };

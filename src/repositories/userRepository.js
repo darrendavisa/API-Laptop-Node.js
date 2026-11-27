@@ -1,28 +1,26 @@
 const prisma = require('../db');
 
-const userSelect = { id: true, nama: true, email: true, password: true };
+const userSelect = {
+  id_user: true, name_user: true, role: true, password: true, no_telp: true, gmail: true,
+};
 
-async function create(user) {
-  return prisma.user.create({
-    data: { nama: user.nama, email: user.email, password: user.password },
+const create = (u) =>
+  prisma.user.create({
+    data: { name_user: u.name_user, gmail: u.gmail, password: u.password, no_telp: u.no_telp, role: u.role || 'user' },
     select: userSelect,
   });
+
+const findByGmail = (gmail) => prisma.user.findUnique({ where: { gmail }, select: userSelect });
+const findById = (id_user) => prisma.user.findUnique({ where: { id_user }, select: userSelect });
+
+const findAuthById = (id_user) => prisma.user.findUnique({ where: { id_user }, select: { id_user: true, role: true } });
+
+async function updateProfile(id_user, data) {
+  await prisma.user.update({ where: { id_user }, data });
 }
 
-async function findByEmail(email) {
-  return prisma.user.findUnique({ where: { email }, select: userSelect });
+async function updatePassword(id_user, password) {
+  await prisma.user.update({ where: { id_user }, data: { password } });
 }
 
-async function findById(id) {
-  return prisma.user.findUnique({ where: { id }, select: userSelect });
-}
-
-async function updateProfile(id, nama, email) {
-  await prisma.user.update({ where: { id }, data: { nama, email } });
-}
-
-async function updatePassword(id, hashedPassword) {
-  await prisma.user.update({ where: { id }, data: { password: hashedPassword } });
-}
-
-module.exports = { create, findByEmail, findById, updateProfile, updatePassword };
+module.exports = { create, findByGmail, findById, findAuthById, updateProfile, updatePassword };
